@@ -10,41 +10,33 @@ jobs:
     strategy:
       matrix:
         os: [ubuntu-latest]
-        python-version: ["3.11", "3.12"]
+        python-version: ["3.10", "3.11", "3.12", "3.13", "3.14"]
 
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
 
       - name: Set up python ${{ matrix.python-version}}
-        uses: actions/setup-python@v6
+        uses: actions/setup-python@v7
         with:
           python-version: ${{ matrix.python-version }}
 
       - name: Install uv
-        uses: astral-sh/setup-uv@v7
+        uses: astral-sh/setup-uv@v10
         with:
-          version: "0.10.0"
-
-      - name: Restore cache if present
-        uses: actions/cache/restore@v3
-        id: cache_restore
-        with:
-          path: ${{ env.pythonLocation }}
-          key: ${{ runner.os }}-${{ matrix.python-version }}-${{ hashFiles('**/uv.lock') }}
+          version: "0.13.5"
+          enable-cache: true
 
       - name: Install dependencies
         run: uv sync --locked --all-extras --dev
-
-      - name: Save cache if not found
-        uses: actions/cache/save@v3
-        id: cache_save
-        with:
-          path: ${{ env.pythonLocation }}
-          key: ${{ runner.os }}-${{ matrix.python-version }}-${{ hashFiles('**/poetry.lock') }}
-        if: steps.cache_restore.outputs.cache-hit != 'true'
 
       - name: Run ruff
         run: uv run ruff check
 
       - name: Run tests
         run: uv run pytest tests
+
+      - name: Audit locked dependencies
+        run: |
+          mkdir -p "$RUNNER_TEMP/greenwiz-audit"
+          uv export --locked --all-groups --no-emit-project --format pylock.toml --output-file "$RUNNER_TEMP/greenwiz-audit/pylock.toml"
+          uv run --locked pip-audit --locked "$RUNNER_TEMP/greenwiz-audit"
