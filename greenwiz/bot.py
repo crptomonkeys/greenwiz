@@ -171,7 +171,7 @@ class Bot(commands.Bot):
 
         if isinstance(self.session, aiohttp.ClientSession):
             await self.session.close()
-        await self.redis.close()
+        await self.redis.aclose()
         await self.change_presence(status=discord.Status.offline)
 
     async def close(self) -> None:

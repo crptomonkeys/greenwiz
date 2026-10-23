@@ -15,44 +15,53 @@ classifiers = [
     "Programming Language :: Python :: 3.14",
 ]
 dependencies = [
-    "discord-py>=2.6.4",
-    "aioeosabi>=0.1.2",
-    "aiohttp>=3.8.5",
-    "ed25519-blake2b>=1.4",
+    "discord-py>=2.7.1,<3",
+    "aioeosabi @ git+https://github.com/Vyryn/aioeosabi.git@d5b8126385c07e66a3e8402ea0ba9b763e5878a3",
+    "aiohttp>=3.14.5,<4",
     "parsedatetime>=2.6",
-    "bitarray>=2.8.0",
-    "google-api-python-client>=2.95.0",
-    "google-auth-oauthlib>=1.0.0",
-    "google-api-core>=2.11.1",
-    "psutil>=5.9.5",
-    "tldextract>=3.4.4",
-    "pytz>=2023.3",
-    "redis>=4.6.0",
-    "types-cachetools>=5.5.0.20240820",
-    "types-pyopenssl>=24.1.0.20240722",
-    "types-pytz>=2025.2.0.20250326",
-    "types-redis>=4.6.0.20241004",
-    "types-requests>=2.32.0.20250328",
-    "ruff>=0.15.0",
+    "google-api-python-client>=2.201.0,<3",
+    "google-auth-oauthlib>=1.5.0,<2",
+    "google-api-core>=2.42.0,<3",
+    "psutil>=7.2.2,<8",
+    "pygit2>=1.18.2,<2; python_version < '3.11'",
+    "pygit2>=1.20.1,<2; python_version >= '3.11'",
+    "tldextract>=5.4.0,<6",
+    "pytz>=2026.5",
+    "redis>=8.1.0,<9",
+    "requests>=2.34.2,<3",
 ]
 
 [dependency-groups]
 dev = [
-    "pytest>=7.4.0",
-    "pytest-cov>=4.1.0",
-    "requests>=2.31.0",
-    "types-requests>=2.31.0.2",
-    "types-redis>=4.6.0.3",
+    "pytest>=9.1.1,<10",
+    "pytest-cov>=7.1.0,<8",
+    "pip-audit>=2.10.1,<3",
+    "ruff>=0.17.2,<0.18",
+    "uv_build>=0.13.5,<0.14",
+    "types-pytz>=2026.5.0.20261006",
+    "types-requests>=2.33.0.20261006",
 ]
-
-[tool.uv]
 
 [tool.uv.build-backend]
 module-root = ""
+source-exclude = [
+    "settings_priv.py",
+    "credentials.json",
+    "token.json",
+    "token.pickle",
+    ".env",
+    ".env.*",
+    "greenwiz/logs/**",
+    "greenwiz/res/tmp/**",
+]
 
 [build-system]
-requires = ["uv_build>=0.9.10,<0.10.0"]
+requires = ["uv_build>=0.13.5,<0.14"]
 build-backend = "uv_build"
+
+[tool.ruff]
+line-length = 120
+target-version = "py310"
 
 [tool.pytest.ini_options]
 addopts = "--cov=greenwiz"
