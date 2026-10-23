@@ -5,37 +5,43 @@ from datetime import datetime, timezone
 from typing import Any
 
 import discord
-import parsedatetime as pdt
 from aiohttp import ClientSession
 from discord.ext import commands
-
 from utils.cryptomonkey_util import nifty
-from utils.exceptions import UnableToCompleteRequestedAction
+from utils.exceptions import InvalidInput, InvalidResponse, UnableToCompleteRequestedAction
 from utils.meta_cog import MetaCog
 from utils.settings import (
-    UPLAND_QUERY_URL,
-    METAFORCE_PROPERTY_LIST,
     CRYPTOMONKEY_PROPERTY_LIST,
+    METAFORCE_PROPERTY_LIST,
+    UPLAND_QUERY_URL,
 )
+from utils.upland_dates import parse_upland_date
 
 
 def time_stamp(item: dict[str, Any]) -> datetime:
-    string_time = item["created_at"]
-    cal = pdt.Calendar()
-    timestamp: datetime
-    timestamp, _ = cal.parseDT(string_time.replace("T", " "), tzinfo=timezone.utc)
-    return timestamp
+    string_time = item.get("created_at")
+    if not isinstance(string_time, str):
+        raise InvalidResponse("The Upland API returned a visit without a valid timestamp.")
+    try:
+        timestamp = datetime.fromisoformat(string_time.strip().replace("Z", "+00:00"))
+    except ValueError as error:
+        raise InvalidResponse("The Upland API returned an invalid visit timestamp.") from error
+    if timestamp.tzinfo is None:
+        timestamp = timestamp.replace(tzinfo=timezone.utc)
+    return timestamp.astimezone(timezone.utc)
 
 
 async def visitors(
     session: ClientSession,
     property_id: int,
-    start="2021-01-01",
-    end=str(datetime.today),
+    start: str = "2021-01-01",
+    end: str = "now",
 ) -> Counter[str]:
-    cal = pdt.Calendar()
-    start_stamp, _ = cal.parseDT(start, tzinfo=timezone.utc)
-    end_stamp, _ = cal.parseDT(end, tzinfo=timezone.utc)
+    now = datetime.now(timezone.utc)
+    start_stamp = parse_upland_date(start, now=now)
+    end_stamp = parse_upland_date(end, now=now)
+    if start_stamp >= end_stamp:
+        raise InvalidInput("The start date must be before the end date.")
     response = await session.get(UPLAND_QUERY_URL + str(property_id))
     json_res = await response.json()
     print(json_res)
