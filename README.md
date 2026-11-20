@@ -4,7 +4,7 @@ The Green Wizard is a discord NFT tipbot launched in 2019, and is the first ever
 ![Tests](https://github.com/crptomonkeys/greenwiz/actions/workflows/tests.yml/badge.svg)
 
 # To run:
-The Green Wizard requires Python >=3.10, uv, and a Redis server. Python 3.13 or 3.14 is recommended. Configure Redis settings and the bot's credentials through environment variables or the private settings file. Install from the repository root, then run from `greenwiz/` because cog and resource paths are relative to that directory:
+The Green Wizard requires Python >=3.11, uv, and a Redis server. Python 3.13 or 3.14 is recommended. Configure Redis settings and the bot's credentials through environment variables or the private settings file. Install from the repository root, then run from `greenwiz/` because cog and resource paths are relative to that directory:
 ```
 uv sync --locked
 cd greenwiz
@@ -32,7 +32,6 @@ No vendored aioeosabi copy or dependency overrides are required in Greenwiz.
 
 The dependency update also removes unused ed25519-blake2b and bitarray packages,
 removes obsolete Redis type stubs, and declares pygit2 for the active about cog.
-Python 3.10 uses pygit2 1.18.2 because newer releases require Python 3.11.
 Upland commands use dateparser for human-entered dates and the standard library
 for API timestamps. A compatibility helper preserves the previous UTC command
 boundaries and weekday phrases. Invalid dates and reversed ranges produce an
@@ -56,7 +55,7 @@ its tests cover upstream key and signature vectors, canonical EOS signatures,
 public key recovery, transaction serialization, and independent verification
 with PyCA cryptography. Greenwiz's tests cover every active cog's imports,
 claimlink key integration, and Redis client shutdown. CI runs tests and the
-dependency audit on Python 3.10 through 3.14.
+dependency audit on Python 3.11 through 3.14.
 
 # Uage:
 You are welcome to fork the project and use it for your own purposes. Please note that it is licensed under the AGPL (GNU Affero General Public License) which requires you to publicly share any modifications you make to this code if you are running it to provide a service over a network (IE as discord bot). You can edit the github share link in the About command to link to your public repository to fulfill this usage requirement. This code is made available on an as-is basis as described in the license. The maintainer of this project will not provide any setup support.
