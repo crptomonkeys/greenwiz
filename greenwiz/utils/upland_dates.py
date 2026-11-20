@@ -2,7 +2,7 @@
 
 import calendar
 import re
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 
 from dateparser.date import DateData, DateDataParser
 from utils.exceptions import InvalidInput
@@ -68,10 +68,10 @@ def _parse(text: str, base: datetime, *, relative: bool = False, future: bool = 
 
 def parse_upland_date(text: str, *, now: datetime | None = None) -> datetime:
     """Return a UTC command boundary, rejecting unrecognized input."""
-    base = now if now is not None else datetime.now(timezone.utc)
+    base = now if now is not None else datetime.now(UTC)
     if base.tzinfo is None:
-        base = base.replace(tzinfo=timezone.utc)
-    base = base.astimezone(timezone.utc).replace(microsecond=0)
+        base = base.replace(tzinfo=UTC)
+    base = base.astimezone(UTC).replace(microsecond=0)
     normalized = " ".join(text.lower().split())
     if not normalized:
         raise InvalidInput("Please provide a valid date or relative date phrase.")
@@ -82,13 +82,13 @@ def parse_upland_date(text: str, *, now: datetime | None = None) -> datetime:
     else:
         relative = _parse(normalized, base, relative=True, future=True).date_obj
         if relative is not None:
-            return relative.astimezone(timezone.utc)
+            return relative.astimezone(UTC)
     parsed = _parse(normalized, base)
     if parsed.date_obj is not None and parsed.date_obj.date() < base.date():
         parsed = _parse(normalized, base, future=True)
     if parsed.date_obj is None:
         raise InvalidInput(f"I couldn't understand the date {text!r}. Try 'yesterday', 'now', or '2026-01-01'.")
-    result = parsed.date_obj.astimezone(timezone.utc)
+    result = parsed.date_obj.astimezone(UTC)
     if parsed.period != "time":
         result = result.replace(hour=base.hour, minute=base.minute, second=base.second)
     return result

@@ -1,6 +1,6 @@
 import json
 import typing
-from datetime import datetime, timezone, timedelta
+from datetime import UTC, datetime, timedelta
 from dataclasses import dataclass
 
 import discord
@@ -24,7 +24,7 @@ def epoch() -> float:
     Returns the current epoch in utc, timezone aware.
     :return: Current epoch as a float
     """
-    return datetime.now(timezone.utc).timestamp()
+    return datetime.now(UTC).timestamp()
 
 
 def now_stamp() -> str:
@@ -42,7 +42,7 @@ def utcnow() -> datetime:
     :return: the current time as a timezone aware utc datetime object.
     :rtype:
     """
-    return datetime.now(tz=timezone.utc)
+    return datetime.now(tz=UTC)
 
 
 def load_json_var(name) -> dict[typing.Any, typing.Any]:
@@ -207,7 +207,7 @@ def dt(raw: str) -> datetime:
 
 
 def today() -> str:
-    return str(datetime.now(timezone.utc).date())
+    return str(datetime.now(UTC).date())
 
 
 async def usage_react(num: int, message: discord.Message) -> None:

@@ -128,7 +128,7 @@ class Trivia(MetaCog):
                 resp = await self.bot.wait_for(
                     "message", check=check_author(user, ctx.channel), timeout=timeout
                 )
-            except asyncio.TimeoutError:
+            except TimeoutError:
                 await ctx.send(
                     f"{timeout} seconds passed without hearing the next question from {user.mention}; I "
                     f"assume the event has come to an end."
@@ -143,7 +143,7 @@ class Trivia(MetaCog):
                     check=check_trivia_resp(user, ctx.channel),
                     timeout=timeout,
                 )
-            except asyncio.TimeoutError:
+            except TimeoutError:
                 await ctx.send(
                     f"{timeout} seconds passed without hearing 'correct' from {user.mention}; I assume the "
                     f"event has come to an end."

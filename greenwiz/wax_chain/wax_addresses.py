@@ -71,7 +71,7 @@ def is_valid_wax_address(addr: str, valid_specials: Optional[set[str]] = None, c
     valid_specials allows injecting an up to date list of special wax addresses,
      otherwise the stored list will be used. It is recommended to use
      get_special_wax_address_list to provide this function with an up to date list."""
-    flags = 0 if case_sensitive else re.I
+    flags = 0 if case_sensitive else re.IGNORECASE
     if len(addr) > 12:
         return False
     match = re.match(r"[a-z1-5\.]{1,12}", addr, flags=flags)

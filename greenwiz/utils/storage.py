@@ -1,6 +1,6 @@
 import asyncio
 import random
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from decimal import Decimal, InvalidOperation
 from typing import Union, Awaitable, Optional
 
@@ -280,7 +280,7 @@ class StorageManager:
     ) -> set[str]:
         """Return wallets that received a mining raffle reward inside the sliding window."""
         key = self._mine_raffle_winner_key(collection)
-        now_ts = now.astimezone(timezone.utc).timestamp()
+        now_ts = now.astimezone(UTC).timestamp()
         cutoff_ts = now_ts - max(window_seconds, 0)
         await self.redis.zremrangebyscore(key, "-inf", cutoff_ts)
         wallets = await self.redis.zrangebyscore(key, cutoff_ts, "+inf")
@@ -298,7 +298,7 @@ class StorageManager:
         if normalized_wallet == "":
             raise InvalidInput("Wallet must not be empty.")
         key = self._mine_raffle_winner_key(collection)
-        score = rewarded_at.astimezone(timezone.utc).timestamp()
+        score = rewarded_at.astimezone(UTC).timestamp()
         await self.redis.zadd(key, {normalized_wallet: score})
 
     @sanitize_name

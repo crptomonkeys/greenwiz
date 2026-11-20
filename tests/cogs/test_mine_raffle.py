@@ -1,6 +1,6 @@
 import sys
 import asyncio
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import AsyncMock
@@ -22,13 +22,13 @@ def test_parse_hyperion_timestamp_handles_milliseconds_without_timezone() -> Non
     parsed = parse_hyperion_timestamp("2025-11-12T01:49:27.500")
 
     assert parsed is not None
-    assert parsed.tzinfo == timezone.utc
+    assert parsed.tzinfo == UTC
     assert parsed.year == 2025
     assert parsed.minute == 49
 
 
 def test_extract_mine_participants_filters_land_id_and_time_window() -> None:
-    window_start = datetime(2025, 11, 12, 0, 0, 0, tzinfo=timezone.utc)
+    window_start = datetime(2025, 11, 12, 0, 0, 0, tzinfo=UTC)
     actions = [
         {
             "timestamp": "2025-11-12T01:49:27.500",
@@ -55,7 +55,7 @@ def test_extract_mine_participants_filters_land_id_and_time_window() -> None:
 
 
 def test_extract_mine_window_stats_counts_mines_and_unique_miners() -> None:
-    window_start = datetime(2025, 11, 12, 0, 0, 0, tzinfo=timezone.utc)
+    window_start = datetime(2025, 11, 12, 0, 0, 0, tzinfo=UTC)
     actions = [
         {
             "timestamp": "2025-11-12T00:10:00.000",
@@ -86,8 +86,8 @@ def test_collect_recent_participants_uses_time_cursor_with_subsecond_increment(m
     monkeypatch.setattr("cogs.mine_raffle.MINE_RAFFLE_QUERY_LIMIT", 3)
     monkeypatch.setattr("cogs.mine_raffle.MINE_RAFFLE_MAX_QUERY_REQUESTS", 20)
 
-    window_start = datetime(2026, 1, 1, 0, 0, 0, tzinfo=timezone.utc)
-    window_end = datetime(2026, 1, 1, 0, 10, 0, tzinfo=timezone.utc)
+    window_start = datetime(2026, 1, 1, 0, 0, 0, tzinfo=UTC)
+    window_end = datetime(2026, 1, 1, 0, 10, 0, tzinfo=UTC)
     after_start = MineRaffle._hyperion_time(window_start)
     after_t1 = "2026-01-01T00:00:01.000"
     after_t1_next = "2026-01-01T00:00:01.001"
@@ -169,8 +169,8 @@ def test_collect_recent_participants_stops_when_page_crosses_window_end(monkeypa
     monkeypatch.setattr("cogs.mine_raffle.MINE_RAFFLE_QUERY_LIMIT", 2)
     monkeypatch.setattr("cogs.mine_raffle.MINE_RAFFLE_MAX_QUERY_REQUESTS", 10)
 
-    window_start = datetime(2026, 1, 1, 0, 0, 0, tzinfo=timezone.utc)
-    window_end = datetime(2026, 1, 1, 0, 0, 5, tzinfo=timezone.utc)
+    window_start = datetime(2026, 1, 1, 0, 0, 0, tzinfo=UTC)
+    window_end = datetime(2026, 1, 1, 0, 0, 5, tzinfo=UTC)
     after_start = MineRaffle._hyperion_time(window_start)
     after_t1 = "2026-01-01T00:00:01.000"
     after_t1_next = "2026-01-01T00:00:01.001"
@@ -246,25 +246,25 @@ def test_format_winner_discord() -> None:
 
 def test_get_latest_even_hour_window_aligns_to_even_hours() -> None:
     window_start, window_end = get_latest_even_hour_window(
-        datetime(2025, 11, 12, 17, 41, 33, tzinfo=timezone.utc)
+        datetime(2025, 11, 12, 17, 41, 33, tzinfo=UTC)
     )
 
-    assert window_start == datetime(2025, 11, 12, 14, 0, 0, tzinfo=timezone.utc)
-    assert window_end == datetime(2025, 11, 12, 16, 0, 0, tzinfo=timezone.utc)
+    assert window_start == datetime(2025, 11, 12, 14, 0, 0, tzinfo=UTC)
+    assert window_end == datetime(2025, 11, 12, 16, 0, 0, tzinfo=UTC)
 
 
 def test_get_latest_even_hour_window_handles_boundary() -> None:
     window_start, window_end = get_latest_even_hour_window(
-        datetime(2025, 11, 12, 18, 0, 1, tzinfo=timezone.utc)
+        datetime(2025, 11, 12, 18, 0, 1, tzinfo=UTC)
     )
 
-    assert window_start == datetime(2025, 11, 12, 16, 0, 0, tzinfo=timezone.utc)
-    assert window_end == datetime(2025, 11, 12, 18, 0, 0, tzinfo=timezone.utc)
+    assert window_start == datetime(2025, 11, 12, 16, 0, 0, tzinfo=UTC)
+    assert window_end == datetime(2025, 11, 12, 18, 0, 0, tzinfo=UTC)
 
 
 def test_run_raffle_announces_when_no_whitelisted_eligible_miners(monkeypatch) -> None:
-    window_start = datetime(2026, 1, 1, 0, 0, 0, tzinfo=timezone.utc)
-    window_end = datetime(2026, 1, 1, 2, 0, 0, tzinfo=timezone.utc)
+    window_start = datetime(2026, 1, 1, 0, 0, 0, tzinfo=UTC)
+    window_end = datetime(2026, 1, 1, 2, 0, 0, tzinfo=UTC)
     monkeypatch.setattr(
         "cogs.mine_raffle.get_latest_even_hour_window",
         lambda now: (window_start, window_end),
@@ -307,8 +307,8 @@ def test_run_raffle_announces_when_no_whitelisted_eligible_miners(monkeypatch) -
 
 
 def test_run_raffle_excludes_recent_winners_and_records_new_winner(monkeypatch) -> None:
-    window_start = datetime(2026, 1, 1, 0, 0, 0, tzinfo=timezone.utc)
-    window_end = datetime(2026, 1, 1, 2, 0, 0, tzinfo=timezone.utc)
+    window_start = datetime(2026, 1, 1, 0, 0, 0, tzinfo=UTC)
+    window_end = datetime(2026, 1, 1, 2, 0, 0, tzinfo=UTC)
     monkeypatch.setattr(
         "cogs.mine_raffle.get_latest_even_hour_window",
         lambda now: (window_start, window_end),
@@ -365,8 +365,8 @@ def test_run_raffle_excludes_recent_winners_and_records_new_winner(monkeypatch) 
 
 
 def test_run_raffle_skips_when_all_whitelisted_miners_are_recent_winners(monkeypatch) -> None:
-    window_start = datetime(2026, 1, 1, 0, 0, 0, tzinfo=timezone.utc)
-    window_end = datetime(2026, 1, 1, 2, 0, 0, tzinfo=timezone.utc)
+    window_start = datetime(2026, 1, 1, 0, 0, 0, tzinfo=UTC)
+    window_end = datetime(2026, 1, 1, 2, 0, 0, tzinfo=UTC)
     monkeypatch.setattr(
         "cogs.mine_raffle.get_latest_even_hour_window",
         lambda now: (window_start, window_end),
@@ -446,8 +446,8 @@ def test_announce_no_whitelist_eligible_miners_posts_window_message(monkeypatch)
     monkeypatch.setattr("cogs.mine_raffle.discord.TextChannel", FakeChannel)
     monkeypatch.setattr("cogs.mine_raffle.discord.Thread", FakeChannel)
 
-    window_start = datetime(2026, 1, 1, 0, 0, 0, tzinfo=timezone.utc)
-    window_end = datetime(2026, 1, 1, 2, 0, 0, tzinfo=timezone.utc)
+    window_start = datetime(2026, 1, 1, 0, 0, 0, tzinfo=UTC)
+    window_end = datetime(2026, 1, 1, 2, 0, 0, tzinfo=UTC)
     asyncio.run(
         raffle._announce_no_whitelist_eligible_miners(
             window_start=window_start,
@@ -490,8 +490,8 @@ def test_announce_all_eligible_in_cooldown_posts_window_message(monkeypatch) -> 
     monkeypatch.setattr("cogs.mine_raffle.discord.TextChannel", FakeChannel)
     monkeypatch.setattr("cogs.mine_raffle.discord.Thread", FakeChannel)
 
-    window_start = datetime(2026, 1, 1, 0, 0, 0, tzinfo=timezone.utc)
-    window_end = datetime(2026, 1, 1, 2, 0, 0, tzinfo=timezone.utc)
+    window_start = datetime(2026, 1, 1, 0, 0, 0, tzinfo=UTC)
+    window_end = datetime(2026, 1, 1, 2, 0, 0, tzinfo=UTC)
     asyncio.run(
         raffle._announce_all_eligible_in_cooldown(
             window_start=window_start,

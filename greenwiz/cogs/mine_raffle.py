@@ -1,7 +1,7 @@
 import asyncio
 import random
 import traceback
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from datetime import time as dtime
 from typing import Any, Iterable, Optional
 
@@ -23,7 +23,7 @@ MINE_RAFFLE_QUERY_LIMIT = 1000
 MINE_RAFFLE_MAX_QUERY_REQUESTS = 2000
 MINE_RAFFLE_QUERY_RETRIES = 4
 MINE_RAFFLE_RETRY_BASE_SECONDS = 0.5
-MINE_RAFFLE_TIMES_UTC = [dtime(hour=hour, minute=0, second=0, tzinfo=timezone.utc) for hour in range(0, 24, 2)]
+MINE_RAFFLE_TIMES_UTC = [dtime(hour=hour, minute=0, second=0, tzinfo=UTC) for hour in range(0, 24, 2)]
 
 
 def parse_hyperion_timestamp(timestamp: str) -> Optional[datetime]:
@@ -34,8 +34,8 @@ def parse_hyperion_timestamp(timestamp: str) -> Optional[datetime]:
     except ValueError:
         return None
     if parsed.tzinfo is None:
-        parsed = parsed.replace(tzinfo=timezone.utc)
-    return parsed.astimezone(timezone.utc)
+        parsed = parsed.replace(tzinfo=UTC)
+    return parsed.astimezone(UTC)
 
 
 def extract_mine_participants(
@@ -101,7 +101,7 @@ def format_winner_discord(discord_ids: list[int]) -> str:
 
 def get_latest_even_hour_window(now: datetime) -> tuple[datetime, datetime]:
     """Return the latest closed two-hour UTC window aligned to even-hour boundaries."""
-    window_end = now.astimezone(timezone.utc).replace(
+    window_end = now.astimezone(UTC).replace(
         minute=0,
         second=0,
         microsecond=0,
@@ -129,7 +129,7 @@ class MineRaffle(MetaCog):
 
     @staticmethod
     def _hyperion_time(value: datetime) -> str:
-        return value.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%S.%f")[:-3]
+        return value.astimezone(UTC).strftime("%Y-%m-%dT%H:%M:%S.%f")[:-3]
 
     @staticmethod
     def _extract_action_records(response: dict[str, Any]) -> Optional[list[dict[str, Any]]]:
@@ -431,7 +431,7 @@ class MineRaffle(MetaCog):
             self.log("Mine raffle skipped because wax_con is unavailable.", "WARN")
             return
 
-        window_start, window_end = get_latest_even_hour_window(datetime.now(timezone.utc))
+        window_start, window_end = get_latest_even_hour_window(datetime.now(UTC))
         if self._last_processed_window_end == window_end:
             return
         participants, mine_count = await self._collect_recent_participants(window_start, window_end)
@@ -459,7 +459,7 @@ class MineRaffle(MetaCog):
             return
 
         whitelisted_eligible_count = len(participants)
-        recently_rewarded_wallets = await self._get_recently_rewarded_wallets(datetime.now(timezone.utc))
+        recently_rewarded_wallets = await self._get_recently_rewarded_wallets(datetime.now(UTC))
         participants = participants.difference(recently_rewarded_wallets)
         if len(participants) == 0:
             self.log(
@@ -488,7 +488,7 @@ class MineRaffle(MetaCog):
             sender_ac=MINE_RAFFLE_COLLECTION,
             memo=f"Mining raffle reward ({window_end.strftime('%Y-%m-%d %H:%M UTC')})",
         )
-        await self._record_rewarded_wallet(winner_wallet, rewarded_at=datetime.now(timezone.utc))
+        await self._record_rewarded_wallet(winner_wallet, rewarded_at=datetime.now(UTC))
         self.log(f"Mine raffle transferred asset {asset_id} to {winner_wallet} from {len(participants)} entrants.")
         await self._announce_winner(
             winner_wallet=winner_wallet,

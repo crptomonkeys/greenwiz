@@ -1,7 +1,7 @@
 import json
 import random
 from collections import Counter
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from typing import Any
 
 import discord
@@ -27,8 +27,8 @@ def time_stamp(item: dict[str, Any]) -> datetime:
     except ValueError as error:
         raise InvalidResponse("The Upland API returned an invalid visit timestamp.") from error
     if timestamp.tzinfo is None:
-        timestamp = timestamp.replace(tzinfo=timezone.utc)
-    return timestamp.astimezone(timezone.utc)
+        timestamp = timestamp.replace(tzinfo=UTC)
+    return timestamp.astimezone(UTC)
 
 
 async def visitors(
@@ -37,7 +37,7 @@ async def visitors(
     start: str = "2021-01-01",
     end: str = "now",
 ) -> Counter[str]:
-    now = datetime.now(timezone.utc)
+    now = datetime.now(UTC)
     start_stamp = parse_upland_date(start, now=now)
     end_stamp = parse_upland_date(end, now=now)
     if start_stamp >= end_stamp:

@@ -1,4 +1,3 @@
-import asyncio
 import json
 import random
 import time
@@ -449,7 +448,7 @@ class Wax(MetaCog):
                     check=check_ch(channel, ctx.author),
                     timeout=60 * 15,
                 )
-            except asyncio.TimeoutError:
+            except TimeoutError:
                 # Send failure message, but only at most once per five minutes per channel
                 if not hasattr(self, "last_timeout"):
                     self.last_timeout = dict()

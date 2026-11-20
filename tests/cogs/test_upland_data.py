@@ -2,7 +2,7 @@ import asyncio
 import json
 import sys
 from collections import Counter
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import AsyncMock
@@ -15,7 +15,7 @@ from cogs import upland_data
 from utils.exceptions import InvalidInput, InvalidResponse
 from utils.upland_dates import parse_upland_date
 
-NOW = datetime(2026, 10, 22, 12, 34, 56, tzinfo=timezone.utc)
+NOW = datetime(2026, 10, 22, 12, 34, 56, tzinfo=UTC)
 # Captured from parsedatetime 2.6 before removing it; tests use only the recorded results.
 CASES = json.loads((Path(__file__).parent / "fixtures" / "upland_date_cases.json").read_text())
 
@@ -24,7 +24,7 @@ CASES = json.loads((Path(__file__).parent / "fixtures" / "upland_date_cases.json
 def test_command_date_preserves_legacy_boundaries(case: dict[str, str]) -> None:
     result = parse_upland_date(case["text"], now=datetime.fromisoformat(case["now"]))
     assert result == datetime.fromisoformat(case["expected"])
-    assert result.tzinfo == timezone.utc
+    assert result.tzinfo == UTC
 
 
 @pytest.mark.parametrize("text", ["", "  ", "not a date", "today gibberish", "2026-02-30", "next Friday nonsense"])
@@ -35,7 +35,7 @@ def test_command_date_rejects_unrecognized_or_invalid_input(text: str) -> None:
 
 def test_command_date_normalizes_reference_timezone() -> None:
     reference = datetime.fromisoformat("2026-10-21T22:00:00-04:00")
-    assert parse_upland_date("today", now=reference) == datetime(2026, 10, 22, 9, tzinfo=timezone.utc)
+    assert parse_upland_date("today", now=reference) == datetime(2026, 10, 22, 9, tzinfo=UTC)
 
 
 @pytest.mark.parametrize(
@@ -52,7 +52,7 @@ def test_command_date_normalizes_reference_timezone() -> None:
 def test_api_timestamp_is_precise_and_normalized_to_utc(timestamp: str, expected: str) -> None:
     result = upland_data.time_stamp({"created_at": timestamp})
     assert result == datetime.fromisoformat(expected)
-    assert result.tzinfo == timezone.utc
+    assert result.tzinfo == UTC
 
 
 @pytest.mark.parametrize("item", [{}, {"created_at": None}, {"created_at": 123}, {"created_at": "not a date"}])

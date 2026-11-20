@@ -445,7 +445,7 @@ class WaxConnection:
                 TypeError,
                 ClientOSError,
                 KeyError,
-                asyncio.TimeoutError,
+                TimeoutError,
                 aiohttp.ClientError,
             ) as e:
                 self.log(f"{e} error attempting to set up a transaction with {rpc.URL}")
@@ -504,7 +504,7 @@ class WaxConnection:
                     "Hmm, all the APIs I am connected to seem to be down or unhappy with me at the moment. "
                     "Try again later."
                 )
-            except asyncio.TimeoutError:
+            except TimeoutError:
                 self.log("Failed to broadcast a wax transaction; timeout reached.")
                 raise InvalidWaxCardSend("Timed out waiting for a valid result from any node. Try again later.")
             finally:
@@ -659,7 +659,7 @@ class WaxConnection:
             except (
                 JSONDecodeError,
                 aiohttp.ClientError,
-                asyncio.TimeoutError,
+                TimeoutError,
                 ServerDisconnectedError,
                 ClientOSError,
             ) as e:
@@ -749,7 +749,7 @@ class WaxConnection:
                 ServerDisconnectedError,
                 aiohttp.ClientConnectorCertificateError,
                 ClientOSError,
-                asyncio.TimeoutError,
+                TimeoutError,
                 aiohttp.ClientError,
             ) as e:
                 self.log(f"{type(e)}::{e} for tx_id {tx_id} from {selected.URL}. Continuing...")
