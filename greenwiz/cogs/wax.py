@@ -65,6 +65,7 @@ class Wax(MetaCog):
     @commands.Cog.listener()
     async def on_ready(self):
         await get_card_dict(self.session)
+        await super().on_ready()
 
     # Commands
     @commands.command(
