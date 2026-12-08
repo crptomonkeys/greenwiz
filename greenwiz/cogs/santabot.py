@@ -98,6 +98,12 @@ def record_user_opened_today_gift(uid: int, gift):
     write_json_var("santa_records", cached_active_users)
 
 
+async def remove_own_reactions(ctx, *emojis: str) -> None:
+    """Remove the bot's own reactions; unlike clear_reactions this needs no Manage Messages permission."""
+    for emoji in emojis:
+        await ctx.message.remove_reaction(emoji, ctx.me)
+
+
 async def err(ctx, msg: str):
     await ctx.message.add_reaction("❌")
     try:
@@ -252,18 +258,18 @@ class SantaBot(MetaCog):
             524557798416187392,
             631948638062641152,
         ]:
-            await ctx.message.clear_reactions()
+            await remove_own_reactions(ctx, "⌛")
             return await err(
                 ctx,
                 "You can't use this command here. Make sure it's in an appropriate channel.",
             )
         opened = check_user_opened_today_gift(ctx.author.id)
         if opened:
-            await ctx.message.clear_reactions()
+            await remove_own_reactions(ctx, "⌛")
             return await err(ctx, "You already opened your gift from Santa for today.")
         base_luck = await get_luck_threshold_for_user(ctx.author, self.bot)
         if base_luck < 0.001:
-            await ctx.message.clear_reactions()
+            await remove_own_reactions(ctx, "⌛")
             return await err(
                 ctx,
                 "Sorry, you must either be a Banano citizen or active on the cryptomonKeys "
@@ -271,7 +277,7 @@ class SantaBot(MetaCog):
             )
         await send_daily_reward(ctx, self.bot, base_luck_for_user=base_luck)
         try:
-            await ctx.message.clear_reactions()
+            await remove_own_reactions(ctx, "⌛", "❌")
             await ctx.message.add_reaction(success_emoji)
         except discord.errors.NotFound:
             # Message was deleted, no problem
