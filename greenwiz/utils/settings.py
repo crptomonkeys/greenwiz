@@ -10,6 +10,9 @@ import os
 DONT_LOG = ["MESG", "DBUG"]
 # Seconds before querying api again to refresh user dict
 WAX_CACHE_TIME = 60
+# Seconds an NFT picked for a send stays out of the drop pool if it has not left the bot account by then.
+# Must exceed the ~27 minute claimlink confirmation window in WaxConnection.
+ASSET_RESERVATION_SECONDS = 30 * 60
 # The default collection that can be used (with appropriate privileges) to drop NFTs in servers without a configured
 # collection .
 DEFAULT_WAX_COLLECTION = "crptomonkeys"
