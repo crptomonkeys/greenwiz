@@ -558,7 +558,8 @@ class Wax(MetaCog):
             if not hasattr(self.bot, "cached_cards"):
                 self.bot.cached_cards = dict()
 
-            self.bot.cached_cards[key] = assets
+            # Leave out assets picked for a send that has not landed yet, so they are not picked twice.
+            self.bot.cached_cards[key] = self.bot.wax_con.reservations.available(assets)
             random.shuffle(self.bot.cached_cards[key])
         # By shuffling here, can simulate on the spot random shuffling without needing to use O(n) deletion time.
 

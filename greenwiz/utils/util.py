@@ -408,7 +408,9 @@ async def send_random_nft_to_each(
     queued_addrs: set[str] = set()
 
     def random_id():
-        return bot.cached_cards["crptomonkeys"].pop().asset_id
+        asset_id = bot.cached_cards["crptomonkeys"].pop().asset_id
+        bot.wax_con.reservations.reserve([asset_id])
+        return asset_id
 
     for receiver in addresses:
 

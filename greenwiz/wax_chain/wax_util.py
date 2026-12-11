@@ -45,6 +45,7 @@ from utils.exceptions import (
     UnableToCompleteRequestedAction,
 )
 from utils.settings import (
+    ASSET_RESERVATION_SECONDS,
     DEFAULT_WAX_COLLECTION,
     MINT_ACC_PERMISSION,
     MONKEYMATCH_ACC_NAME,
@@ -55,6 +56,7 @@ from utils.settings import (
 )
 from utils.util import WaxNFT, log, usage_react
 
+from wax_chain.asset_reservations import AssetReservations
 from wax_chain.collection_config import determine_collection, get_collection_info
 from wax_chain.drop_usage import DailyDropUsage
 from wax_chain.wax_contracts import atomicassets, atomictoolsx, monkeysmatch
@@ -388,6 +390,7 @@ class WaxConnection:
         self.session = bot.session
         self.bot = bot
         self.cl_reentrancy_guard = False
+        self.reservations = AssetReservations(ASSET_RESERVATION_SECONDS)
         self.history_rpc = [EosJsonRpcWrapper(addr, ses=self.session) for addr in self.history_endpoints]
         self.api_rpc = [EosJsonRpcWrapper(addr, ses=self.session) for addr in self.api_endpoints]
         self.atomic_rpc = [EosJsonRpcWrapper(addr, ses=self.session) for addr in self.atomic_endpoints]
@@ -876,6 +879,7 @@ class WaxConnection:
         for i in range(num):
             # bot.cached_cards is refreshed every five minutes and shuffled at fetch time.
             selected_asset_ids.append(self.bot.cached_cards[collection].pop())
+        self.reservations.reserve(asset.asset_id for asset in selected_asset_ids)
         self.cl_reentrancy_guard = False
         return selected_asset_ids
 
