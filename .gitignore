@@ -1,5 +1,6 @@
 /greenwiz/logs/
 /greenwiz/res/tmp/
+/greenwiz/res/card_sends_*.json
 /venv/
 /vbotenv/
 /.venv/

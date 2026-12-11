@@ -53,9 +53,10 @@ from utils.settings import (
     TIP_ACC_PERMISSION,
     WAX_CACHE_TIME,
 )
-from utils.util import WaxNFT, load_json_var, log, today, usage_react, write_json_var
+from utils.util import WaxNFT, log, usage_react
 
 from wax_chain.collection_config import determine_collection, get_collection_info
+from wax_chain.drop_usage import DailyDropUsage
 from wax_chain.wax_contracts import atomicassets, atomictoolsx, monkeysmatch
 from wax_chain.wax_contracts.monkeysmatch import gen_salt
 from wax_chain.wax_market_utils import (
@@ -215,6 +216,7 @@ cache_ages: dict[str, dict[int, float]] = {}
 cache_cards, card_cache_age = {}, 0
 template_id_price_cache: dict[int, tuple[float, float]] = {}
 template_id_price_cache_ages: dict[int, float] = {}
+drop_usage = DailyDropUsage()
 
 
 # https://validate.eosnation.io/wax/reports/endpoints.html
@@ -930,24 +932,11 @@ class WaxConnection:
 
 
 def incr_given_today(uid: int) -> None:
-    usage = load_json_var("card_sends")
-    log(f"Reading usage: {usage}", "TST")
-    try:
-        usage[today()][str(uid)] += 1
-    except KeyError:
-        try:
-            usage[today()][str(uid)] = 1
-        except KeyError:
-            usage[today()] = dict()
-            usage[today()][str(uid)] = 1
-    log(f"Writing usage: {usage}", "DBUG")
-    write_json_var("card_sends", usage)
+    drop_usage.increment(uid)
 
 
 def check_given_today(uid: int) -> int:
-    usage = load_json_var("card_sends")
-    res = int(usage.get(today(), {}).get(str(uid), 0))
-    return res
+    return drop_usage.get(uid)
 
 
 async def schedule_dm_user(user, increments, message) -> None:
