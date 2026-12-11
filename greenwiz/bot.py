@@ -9,7 +9,7 @@ import os
 import pathlib
 import sys
 import traceback
-from collections import Counter, defaultdict
+from collections import Counter
 from typing import Any, Awaitable, Union
 
 import aiohttp
@@ -40,8 +40,8 @@ class Bot(commands.Bot):
         self.initialized = False
         self.extensions_to_load = 0
         self.original_extensions = 0
-        self.cogs_initialized = defaultdict(default=False)
-        self.cogs_ready = defaultdict(default=False)
+        self.cogs_initialized: dict[str, bool] = {}
+        self.cogs_ready: dict[str, bool] = {}
         self.settings = settings
         self.start_time: datetime.datetime = util.utcnow()
         intents = discord.Intents.default() | discord.Intents(
@@ -127,8 +127,7 @@ class Bot(commands.Bot):
         for guild in self.guilds:
             self.storage[guild] = StorageManager(self, guild=guild)
 
-        while len(self.cogs_ready) < self.extensions_to_load:
-            await asyncio.sleep(0)
+        await self.wait_for_cogs_ready()
         await self.change_presence(
             status=discord.Status.online, activity=discord.Game(self.settings.STATUS)
         )
@@ -146,6 +145,14 @@ class Bot(commands.Bot):
             f" and ready to rumble after {startup.total_seconds():.3f} seconds.",
             severity="STRT",
         )
+
+    async def wait_for_cogs_ready(self, poll_seconds: float = 0.5) -> None:
+        """Wait until every loaded extension has reported ready.
+
+        Polls rather than spinning so a cog that never becomes ready does not pin the CPU.
+        """
+        while len(self.cogs_ready) < self.extensions_to_load:
+            await asyncio.sleep(poll_seconds)
 
     async def on_guild_join(self, guild):
         """Triggered on joining a guild. Adds a storage manager for the guild."""

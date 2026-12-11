@@ -42,3 +42,42 @@ def test_wax_on_ready_reports_readiness() -> None:
 
     get_card_dict.assert_awaited_once_with(cog.session)
     assert cog.bot.cogs_ready == {"Wax": True}
+
+
+def test_cog_readiness_starts_empty() -> None:
+    bot = Bot()
+
+    assert bot.cogs_ready == {}
+    assert bot.cogs_initialized == {}
+
+
+def test_wait_for_cogs_ready_waits_for_every_cog_without_spinning() -> None:
+    async def run() -> None:
+        bot = SimpleNamespace(cogs_ready={}, extensions_to_load=2)
+        waiter = asyncio.create_task(Bot.wait_for_cogs_ready(bot, poll_seconds=0.01))
+
+        bot.cogs_ready["Wax"] = True
+        await asyncio.sleep(0.05)
+        assert not waiter.done()
+
+        bot.cogs_ready["Basics"] = True
+        await asyncio.wait_for(waiter, timeout=1)
+
+    asyncio.run(run())
+
+
+def test_wait_for_cogs_ready_sleeps_between_checks() -> None:
+    async def run() -> None:
+        bot = SimpleNamespace(cogs_ready={}, extensions_to_load=1)
+        delays: list[float] = []
+
+        async def fake_sleep(delay: float) -> None:
+            delays.append(delay)
+            bot.cogs_ready["Wax"] = True
+
+        with patch("bot.asyncio.sleep", fake_sleep):
+            await Bot.wait_for_cogs_ready(bot)
+
+        assert delays == [0.5]
+
+    asyncio.run(run())
